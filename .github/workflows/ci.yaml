@@ -29,7 +29,7 @@ concurrency:
 # matches every annotated pin and that every pin is annotated.
 env:
   # renovate: datasource=go depName=golang.org/x/vuln
-  GOVULNCHECK_VERSION: "v1.9.0"
+  GOVULNCHECK_VERSION: "v1.10.0"
   # renovate: datasource=go depName=github.com/rhysd/actionlint
   ACTIONLINT_VERSION: "v1.7.12"
   # renovate: datasource=pypi depName=zizmor
@@ -37,17 +37,17 @@ env:
   # The uv that runs zizmor. setup-uv takes the newest release when given
   # none, which would change the tool under the audit on nobody's say-so.
   # renovate: datasource=github-releases depName=astral-sh/uv
-  UV_VERSION: "0.13.9"
+  UV_VERSION: "0.13.13"
   # The CLI the integration job drives. The commands do not pin it — they take
   # whatever is on PATH — so this is the version they are proven against, and
   # a bump is a pull request that says whether the next one still works.
   # renovate: datasource=github-releases depName=pulumi/pulumi
-  PULUMI_VERSION: "v3.277.0"
+  PULUMI_VERSION: "v3.279.0"
   # The Task that loads Taskfile.yaml in the lock job below, and the one
   # renovate.yaml reads from here to refresh that lock. 3.54 is the task
   # library's floor.
   # renovate: datasource=github-releases depName=go-task/task
-  TASK_VERSION: "v3.54.0"
+  TASK_VERSION: "v3.55.0"
 
 jobs:
   # Whether anything the checks below read has changed.
@@ -309,7 +309,7 @@ jobs:
       # uvx rather than an install, so the version in the command is the
       # version that executes and nothing is left in a project environment.
       # No cache: there is no lockfile to key one on.
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: false
