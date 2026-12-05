@@ -37,7 +37,7 @@ env:
   # The uv that runs zizmor. setup-uv takes the newest release when given
   # none, which would change the tool under the audit on nobody's say-so.
   # renovate: datasource=github-releases depName=astral-sh/uv
-  UV_VERSION: "0.13.10"
+  UV_VERSION: "0.13.13"
   # The CLI the integration job drives. The commands do not pin it — they take
   # whatever is on PATH — so this is the version they are proven against, and
   # a bump is a pull request that says whether the next one still works.
@@ -309,7 +309,7 @@ jobs:
       # uvx rather than an install, so the version in the command is the
       # version that executes and nothing is left in a project environment.
       # No cache: there is no lockfile to key one on.
-      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
           enable-cache: false
