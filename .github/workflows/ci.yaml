@@ -47,7 +47,7 @@ env:
   # renovate.yaml reads from here to refresh that lock. 3.54 is the task
   # library's floor.
   # renovate: datasource=github-releases depName=go-task/task
-  TASK_VERSION: "v3.54.0"
+  TASK_VERSION: "v3.55.0"
 
 jobs:
   # Whether anything the checks below read has changed.
