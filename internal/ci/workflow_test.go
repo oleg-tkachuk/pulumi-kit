@@ -2,10 +2,12 @@
 package ci
 
 import (
+	"cmp"
 	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -262,4 +264,71 @@ func TestRenovateMayRefreshTheTaskLibraryLock(t *testing.T) {
 	}
 
 	assert.True(t, allowed, "%s does not allow %q", renovateWorkflow, lockCommand)
+}
+
+// The go line of go.mod as Renovate's gomod manager names it, and the settings
+// that make the bot move it.
+const (
+	gomodManager      = "gomod"
+	goDirectiveName   = "go"
+	goDirectiveType   = "golang"
+	bumpStrategy      = "bump"
+	releasingType     = "fix"
+	unrestrictedTimes = "at any time"
+)
+
+// TestRenovateBumpsTheGoDirective holds renovate.json to moving the go line.
+//
+// CI builds with the version that line names, so a standard library advisory
+// fails govulncheck on every pull request until the line moves. Renovate
+// leaves it alone unless a rule says bump, and says nothing about it.
+func TestRenovateBumpsTheGoDirective(t *testing.T) {
+	t.Parallel()
+
+	raw, err := os.ReadFile(filepath.Join("..", "..", ".github", "renovate.json"))
+	require.NoError(t, err)
+
+	var config struct {
+		PackageRules []struct {
+			MatchManagers      []string `json:"matchManagers"`
+			MatchDepNames      []string `json:"matchDepNames"`
+			MatchDepTypes      []string `json:"matchDepTypes"`
+			RangeStrategy      string   `json:"rangeStrategy"`
+			SemanticCommitType string   `json:"semanticCommitType"`
+			Schedule           []string `json:"schedule"`
+		} `json:"packageRules"`
+	}
+
+	require.NoError(t, json.Unmarshal(raw, &config))
+
+	// A later rule overrides an earlier one, so what counts is the value left
+	// after every rule that matches the go line has been applied.
+	var strategy, commitType string
+
+	var schedule []string
+
+	matches := func(matcher []string, value string) bool {
+		return len(matcher) == 0 || slices.Contains(matcher, value)
+	}
+
+	for _, rule := range config.PackageRules {
+		if !matches(rule.MatchManagers, gomodManager) ||
+			!matches(rule.MatchDepNames, goDirectiveName) ||
+			!matches(rule.MatchDepTypes, goDirectiveType) {
+			continue
+		}
+
+		strategy = cmp.Or(rule.RangeStrategy, strategy)
+		commitType = cmp.Or(rule.SemanticCommitType, commitType)
+
+		if rule.Schedule != nil {
+			schedule = rule.Schedule
+		}
+	}
+
+	assert.Equal(t, bumpStrategy, strategy, "nothing moves the go line of go.mod")
+	assert.Equal(t, releasingType, commitType,
+		"the go line decides which standard library the commands are built with, so its bump has to release")
+	assert.Equal(t, []string{unrestrictedTimes}, schedule,
+		"a standard library fix waits for the weekly batch while every pull request is red")
 }
