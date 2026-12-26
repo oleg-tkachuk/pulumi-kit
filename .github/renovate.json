@@ -44,6 +44,15 @@
       "labels": ["go"]
     },
     {
+      "description": "The go line of go.mod, which Renovate leaves alone by default. CI builds with it, so a standard library advisory turns every pull request red until it moves. It is also the oldest standard library a consumer can build the commands with, so a bump is a fix and releases, and it does not wait for Monday. After the gomod rule above, because the later rule wins.",
+      "matchManagers": ["gomod"],
+      "matchDepNames": ["go"],
+      "matchDepTypes": ["golang"],
+      "rangeStrategy": "bump",
+      "semanticCommitType": "fix",
+      "schedule": ["at any time"]
+    },
+    {
       "description": "semantic-release and its preset. They shape releases and ship nothing to a consumer.",
       "matchManagers": ["npm"],
       "semanticCommitType": "ci",
