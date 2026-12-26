@@ -159,13 +159,20 @@ serve, because GitHub starts no workflow run from an event it caused, so the
 checks on a Renovate pull request would never run and it could never merge. The
 workflow refuses with the exact scopes to grant when the secret is missing.
 
+The `go` line of `go.mod` is Renovate's too, by a rule of its own: by default it
+leaves that line alone. Every job builds with the version it names, so a
+standard library advisory fails `Reachable vulnerabilities` on every pull
+request until the line moves.
+
 The cron decides how often Renovate runs; `renovate.json`'s schedule decides
 what it may do when it does. Regular updates wait for the whole of Monday so
-they batch into one review; vulnerability alerts are exempt. A manual
+they batch into one review; vulnerability alerts and the `go` line are exempt. A manual
 `workflow_dispatch` ignores the schedule, which is how a first pass happens
 without waiting.
 
-A bump releases nothing: tool, action and npm updates are typed `ci` and the
+A bump releases nothing, the `go` line apart: tool, action and npm updates are typed `ci` and the
 module graph `chore`, neither of which semantic-release acts on. That is right
 while the module graph is test-only — a dependency reaching the commands
-themselves would need a type it does act on, and `renovate.json` says so.
+themselves would need a type it does act on, and `renovate.json` says so. The
+`go` line does reach them, being the oldest standard library a consumer can
+build them with, so its bump is a `fix`.
